@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Side cart options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #F7F3EA; --text: #231F20; --border: #D7D3CC; --gold: #CDAE6B; --red: #9B0005; --green: #1E7B34; --note: #5d5650; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ECE8E0; color: var(--text); font: 15px/1.5 Montserrat, system-ui, sans-serif; }
+  button, select { font: 600 13px/1 Montserrat, sans-serif; color: var(--text); }
+  .top { max-width: 1240px; margin: 0 auto; padding: 14px 12px 8px; }
+  .top h1 { font: 400 30px/1.15 "Crimson Text", Georgia, serif; margin: 0 0 2px; }
+  .top p { margin: 0; color: var(--note); font-size: 14px; }
+
+  .ov { position: sticky; top: 0; z-index: 10; background: #ECE8E0; border-bottom: 1px solid #c9c4ba; }
+  .ov__bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 8px 12px; max-width: 1240px; margin: 0 auto; }
+  .grp { display: flex; align-items: center; gap: 6px; }
+  .grp > span { font-size: 12px; color: var(--note); }
+  .ov button, .ov select { height: 38px; border: 1px solid var(--text); background: #fff; padding: 0 11px; cursor: pointer; border-radius: 0; }
+  .ov select { max-width: 250px; }
+  .ov .sq { width: 38px; padding: 0; font-size: 18px; }
+  .ov #n { min-width: 16px; text-align: center; font-size: 15px; }
+  .seg { display: flex; }
+  .seg button + button { border-left: 0; }
+  .seg button[aria-pressed="true"], #mixbtn[aria-expanded="true"] { background: var(--text); color: #fff; }
+  .main { max-width: 1240px; margin: 0 auto; padding: 16px 12px 60px; }
+  .mix { margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+  .mix[hidden] { display: none; }
+  .mix button { height: 38px; border: 1px solid var(--text); background: #fff; padding: 0 11px; cursor: pointer; border-radius: 0; }
+  .mix .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .mix .row > span { width: 150px; font-size: 12px; color: var(--note); }
+  .mix .seg { flex-wrap: wrap; }
+  .mix .seg button { height: 34px; }
+  .ov button[hidden] { display: none; }
+
+  .cols { max-width: none; margin: 0; padding: 0; display: grid; gap: 28px 32px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 820px) { .cols.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  @media (min-width: 1100px) {
+    .main { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .mix[hidden] + .cols { grid-column: 1 / -1; }
+    .mix { position: sticky; top: calc(var(--ovh, 64px) + 12px); max-height: calc(100vh - var(--ovh, 64px) - 24px); overflow-y: auto; margin: 0; padding: 0; display: grid; gap: 12px; align-content: start; }
+    .mix .row { display: grid; gap: 4px; }
+    .mix .row > span { width: auto; }
+    .mix .seg { display: grid; grid-template-columns: 1fr 1fr; }
+    .mix .seg button { height: auto; min-height: 32px; padding: 5px 6px; font-size: 12px; line-height: 1.2; white-space: normal; border: 1px solid var(--text); margin: 0 -1px -1px 0; }
+    .mix .seg button + button { border-left: 1px solid var(--text); }
+  }
+  .col { min-width: 0; }
+  .col h2 { font: 400 24px/1.2 "Crimson Text", Georgia, serif; margin: 0 0 2px; }
+  .col .st { font-size: 13px; font-weight: 600; margin: 0 0 10px; min-height: 20px; }
+  .col .st.no { color: var(--red); } .col .st.ok { color: var(--green); }
+  .col ul { margin: 12px 0 0; padding-left: 20px; }
+  .col li { margin: 4px 0; font-size: 14px; }
+  .stage { position: relative; overflow: hidden; border: 1px solid #b9b3a8; background: var(--bg); }
+  .stage > .dr { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .foot { max-width: 1240px; margin: 0 auto; padding: 0 12px 40px; font-size: 12px; color: var(--note); }
+  @media (max-width: 600px) { .ov__bar { gap: 6px 10px; padding: 6px 10px; } .ov button, .ov select { height: 34px; } .ov .sq { width: 34px; } .ov select { max-width: 200px; } .top h1 { font-size: 26px; } }
+
+  /* ---------- The side cart, drawn at real size ---------- */
+  .dr { display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 15px/1.5 Montserrat, sans-serif; overflow: hidden; --px: 32px; }
+  .dr--phone { --px: 20px; }
+  .dr a, .dr .lnk { color: inherit; text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+  .dr__body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* header */
+  .hd { flex: none; display: flex; align-items: center; gap: 14px; padding: 0 var(--px); border-bottom: 1px solid var(--border); height: 80px; }
+  .dr--phone .hd { height: 79px; }
+  .hd__t { font: 400 28px/1 "Crimson Text", serif; margin: 0; }
+  .hd__x { margin-left: auto; display: grid; }
+  .hd--slim, .dr--phone .hd--slim { height: 56px; }
+  .hd--slim .hd__t { font-size: 24px; }
+  .hd--bar, .dr--phone .hd--bar { height: 84px; display: block; padding: 12px var(--px) 0; border-bottom: 0; position: relative; }
+  .hd--bar .hd__row { display: flex; align-items: center; gap: 14px; height: 32px; }
+  .hd--bar .hd__t { font-size: 24px; }
+  .hd--bar .hd__m { font-size: 13px; line-height: 20px; margin: 6px 0 0; }
+  .hd--bar .trk { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; border-radius: 0; margin: 0; }
+
+  /* today's message and bar */
+  .msg { flex: none; height: 40px; display: flex; align-items: center; padding: 0 var(--px); border-bottom: 1px solid var(--border); font-size: 15px; white-space: nowrap; }
+  .dr--phone .msg { height: 38px; font-size: 14px; }
+  .bar { flex: none; height: 136px; padding: 14px var(--px) 0; display: flex; align-items: flex-start; gap: 14px; }
+  .dr--phone .bar { height: 112px; }
+  .trk { flex: 1; height: 8px; border-radius: 8px; background: #E4DED2; margin-top: 14px; overflow: hidden; }
+  .trk i { display: block; height: 100%; background: var(--red); border-radius: inherit; }
+  .goal { text-align: center; font-size: 12px; line-height: 1.2; }
+  .goal i { display: grid; place-items: center; width: 36px; height: 36px; border: 2px solid var(--red); border-radius: 50%; margin: 0 auto 4px; color: var(--red); }
+  .goal b { display: block; }
+  .goal small { color: #77716b; font-size: 10px; }
+
+  /* merged message and bar */
+  .fs { flex: none; height: 62px; padding: 12px var(--px) 0; border-bottom: 1px solid var(--border); }
+  .fs__row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; line-height: 21px; white-space: nowrap; }
+  .dr--phone .fs__row { font-size: 13px; }
+  .fs__goal { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--red); }
+  .fs .trk { height: 6px; margin-top: 8px; }
+
+  /* line items */
+  .line { flex: none; height: 126px; padding: 0 var(--px); display: flex; align-items: center; gap: 24px; }
+  .dr--phone .line { height: 119px; gap: 16px; }
+  .line img { width: 120px; height: 80px; object-fit: cover; display: block; flex: none; }
+  .dr--phone .line img { width: 84px; height: 56px; }
+  .line__t { margin: 0 0 2px; font-size: 15px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .line__p { margin: 0 0 6px; font-size: 15px; }
+  .line > div { min-width: 0; flex: 1; }
+  .qrow { display: flex; align-items: center; gap: 14px; }
+  .qty { display: inline-grid; grid-template-columns: 34px 34px 34px; border: 1px solid var(--border); height: 36px; align-items: center; text-align: center; font-size: 14px; }
+  .line--c, .dr--phone .line--c { height: 76px; gap: 14px; }
+  .line--c img, .dr--phone .line--c img { width: 72px; height: 48px; }
+  .line--c .line__t { font-size: 14px; margin: 0; }
+  .line--c .line__p { font-size: 13px; margin: 0; }
+  .line--c .qcol { flex: none; display: grid; justify-items: center; gap: 3px; }
+  .line--c .qty { height: 28px; grid-template-columns: 26px 26px 26px; font-size: 13px; }
+  .line--c .lnk { font-size: 12px; line-height: 1.2; }
+
+  /* the ship free band (as built on the preview theme) */
+  .band { flex: none; margin-top: auto; background: #fff; border-top: 1px solid var(--border); padding: 12px var(--px) 14px; display: flex; flex-direction: column; overflow: hidden; }
+  .band__h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 0 10px; font: 700 11px/1.3 Montserrat, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+  .band__h span { color: var(--red); letter-spacing: 0; text-transform: none; font-weight: 600; white-space: nowrap; }
+  .band .trk { flex: none; height: 6px; margin: 0 0 12px; }
+  .cards { flex: 1 1 0; min-height: 0; display: flex; gap: 10px; margin-right: calc(var(--px) * -1); position: relative; }
+  .card { flex: 0 0 46%; min-width: 0; background: var(--bg); padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .card img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; display: block; }
+  .card b { font-size: 11.5px; line-height: 1.25; height: 2.5em; overflow: hidden; }
+  .card span { font-size: 11px; line-height: 1.25; }
+  .card em { font-style: normal; font-size: 10px; line-height: 1.25; color: var(--green); font-weight: 600; }
+  .card u { text-decoration: none; border: 1px solid var(--text); font: 700 11px/1 Montserrat, sans-serif; letter-spacing: .06em; text-transform: uppercase; display: grid; place-items: center; height: 28px; flex: none; }
+  .band--medium .card b { font-size: 13px; } .band--medium .card span { font-size: 12px; } .band--medium .card em { font-size: 11px; } .band--medium .card u { height: 32px; }
+  .band--tall .card b { font-size: 14px; } .band--tall .card span { font-size: 13px; } .band--tall .card em { font-size: 12px; } .band--tall .card u { height: 37px; font-size: 12px; }
+  .arw { position: absolute; right: calc(var(--px) - 14px); top: 34%; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 1px solid rgba(35,31,32,.5); display: grid; place-items: center; }
+
+  /* footers (natural height; today's values match the live site: 286 px, 381 px with protection) */
+  .ft { flex: none; border-top: 1px solid var(--border); padding: 16px var(--px) 16px; background: var(--bg); }
+  .btn { display: grid; place-items: center; height: 40px; background: var(--gold); color: #fff; font: 700 13px/1 Montserrat, sans-serif; letter-spacing: .06em; text-transform: uppercase; text-align: center; }
+  .btn--line { background: transparent; color: var(--text); border: 1px solid var(--text); font-size: 12px; }
+  .btn--co { height: 44px; }
+  .tax { margin: 0 0 8px; font-size: 12px; line-height: 18px; color: #6d6862; text-align: center; }
+  .ft--today { padding: 32px var(--px) 34px; }
+  .ft--today p { margin: 0 0 18px; line-height: 24px; }
+  .ft--today .btn + .btn { margin-top: 19px; }
+  .ft--today .btn.btn--last { margin-top: 40px; }
+  .ft--today .nvd { margin-top: 20px; }
+  .dr--phone .ft--today { padding: 16px var(--px) 16px; }
+  .dr--phone .ft--today p { font-size: 14px; margin-bottom: 16px; }
+  .dr--phone .ft--today .btn + .btn { margin-top: 16px; }
+  .dr--phone .ft--today .btn.btn--last { margin-top: 32px; }
+  .dr--phone .ft--today .nvd { margin-top: 16px; }
+  .ft--split { padding-bottom: 20px; }
+  .ft--split .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .ft--link { text-align: center; }
+  .ft--link .lnk { display: inline-block; margin-top: 10px; line-height: 20px; }
+  .ft--link.ft--p .lnk { margin-top: 0; }
+  .ft--only { padding-bottom: 20px; }
+  /* the Navidium protection widget, sized as measured in the live side cart */
+  .nvd { height: 154px; display: flex; flex-direction: column; text-align: left; }
+  .dr--phone .nvd { height: 160px; }
+  .nvd__row { flex: 1 1 0; min-height: 0; display: flex; gap: 12px; align-items: center; }
+  .nvd__row i { width: 40px; height: 40px; background: #fff; display: grid; place-items: center; flex: none; color: #B0975D; }
+  .nvd__row b { display: block; font-size: 16px; line-height: 1.3; }
+  .nvd__row small { display: block; font-size: 12px; line-height: 1.3; color: #4b4642; }
+  .nvd .btn { flex: none; height: 40px; text-transform: none; letter-spacing: 0; font-size: 14px; }
+  .nvd__no { flex: none; height: 48px; display: grid; place-items: center; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* viewer additions: a real scroll area, two card rows, the collapsed band */
+  .dr__scroll { flex: none; display: flex; flex-direction: column; }
+  .dr--pin .dr__scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+  .dr--flow .dr__body { overflow-y: auto; }
+  .band { margin-top: 0; }
+  .dr--flow .band { margin-top: auto; }
+  .cards--2 { margin-right: 0; }
+  .cards--2 .card { flex: 1 1 0; }
+  .band__h { cursor: default; }
+  .band--shut { padding-top: 0; padding-bottom: 0; justify-content: center; cursor: pointer; }
+  .band--shut .band__h { margin: 0; cursor: pointer; }
+  .band--shut .cards, .band--shut .trk { display: none; }
+  .band__tog { display: none; margin-left: 8px; }
+  .band--can .band__tog { display: inline-grid; vertical-align: -2px; }
+  .band--can .band__h { cursor: pointer; }
+  .band--shut .band__tog svg { transform: rotate(180deg); }
+  .dr--above .band--shut .band__tog svg { transform: none; }
+  .dr--above .band--can:not(.band--shut) .band__tog svg { transform: rotate(180deg); }
+  /* suggestions above the cart items */
+  .incart { flex: none; margin: 0; padding: 12px var(--px) 2px; font: 600 13px/20px Montserrat, sans-serif; display: flex; justify-content: space-between; }
+  .incart span { font-weight: 400; color: #6d6862; }
+  .dr--above .band { border-bottom: 1px solid var(--border); }
+  /* free shipping reached */
+  .trk--done i { background: var(--green); }
+  .goal--done i { border-color: var(--green); color: var(--green); }
+  .fs__goal--done { color: var(--green); }
+  .fs__ok { font-weight: 700; color: var(--green); }
+  .hd__m--done { color: var(--green); }
+  .band--done, .band--done .band__h { cursor: default; }
+  .band--done .band__h span { color: var(--green); }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Side cart options</h1>
+  <p>Drawings for discussion, nothing here is built. Flip through the layouts with the arrows, change the number of items, and compare any two. Take a screenshot of the one you prefer and send it to Stephen.</p>
+</div>
+<div class="ov">
+  <div class="ov__bar">
+    <div class="grp"><button class="sq" id="prev" aria-label="Previous layout">&lsaquo;</button><select id="preset" aria-label="Layout"></select><button class="sq" id="next" aria-label="Next layout">&rsaquo;</button></div>
+    <div class="grp"><span>Compare with</span><select id="cmp" aria-label="Compare with"></select></div>
+    <div class="grp"><span>Items</span><button class="sq" id="less" aria-label="One item fewer">&minus;</button><b id="n">1</b><button class="sq" id="more" aria-label="One item more">+</button></div>
+    <div class="grp"><span>Protection</span><div class="seg" data-k="p"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+    <div class="grp"><span>Free shipping</span><div class="seg" data-k="fsr"><button data-v="0">To go</button><button data-v="1">Reached</button></div></div>
+    <div class="grp"><select id="screen" aria-label="Screen"></select></div>
+    <button id="mixbtn" aria-expanded="false">Change parts</button>
+    <button id="reset" hidden>Reset</button>
+  </div>
+</div>
+
+<div class="main">
+  <aside class="mix" id="mix" hidden>
+    <div class="row"><span>Header</span><div class="seg" data-k="head"><button data-v="today">Today (80 px)</button><button data-v="slim">Short</button></div><div class="seg" data-k="link"><button data-v="1">View cart link</button><button data-v="0">No link</button></div></div>
+    <div class="row"><span>Free shipping message</span><div class="seg" data-k="fs"><button data-v="today">Today (two rows)</button><button data-v="merged">One block</button><button data-v="header">Inside the header</button><button data-v="band">Inside the suggestions</button></div></div>
+    <div class="row"><span>Suggestions</span><div class="seg" data-k="sug"><button data-v="1">Show</button><button data-v="0">Hide</button></div></div>
+    <div class="row"><span>Suggestions sit</span><div class="seg" data-k="pos"><button data-v="below">Below the cart items</button><button data-v="above">Above the cart items</button></div></div>
+    <div class="row"><span>Cart item rows</span><div class="seg" data-k="rows"><button data-v="normal">Normal</button><button data-v="short">Short</button></div></div>
+    <div class="row"><span>Footer</span><div class="seg" data-k="foot"><button data-v="today">Three gold buttons</button><button data-v="split">Two outline, one gold</button><button data-v="link">Checkout and multi ship link</button><button data-v="only">Checkout only</button></div></div>
+    <div class="row"><span>Tax and shipping note</span><div class="seg" data-k="tax"><button data-v="1">Show</button><button data-v="0">Hide</button></div></div>
+    <div class="row"><span>When there is no room</span><div class="seg" data-k="tight"><button data-v="collapse">Collapse to one line</button><button data-v="scroll">Scroll down to it (as built)</button></div></div>
+  </aside>
+  <div class="cols" id="cols"></div>
+</div>
+<p class="foot">The side carts scroll here as they would on the site, and a collapsed suggestions line opens when tapped. "Today" matches the live site. The other layouts are drawings, so their spacing is an estimate until built. Keys: left and right change the layout, up and down change the number of items. The link in the address bar keeps the current view, so it can be shared as is.</p>
+
+<script>
+const IMG = 'https://cdn.shopify.com/s/files/1/0941/5943/8188/files/';
+const src = (i, w) => IMG + i + '&width=' + w;
+const L = {
+  gift: { t: "Season's Greetings Gift Box V", p: '$154.95', i: 'PROMO33-Holiday.jpg?v=1793216577' },
+  burger: { t: 'Brisket Burgers', p: '$129.95', i: 'burger-2.jpg?v=1757612690' },
+  pastry: { t: 'Dark Chocolate Pastry', p: '$29.95', i: 'dark_choclate_pastry_1.jpg?v=1757612655' },
+  season: { t: '1 Bottle Chicago Steak Seasoning', p: '$11.99', i: 'Seasoning-Front_1.jpg?v=1769184527' },
+  bread: { t: 'Bread Pudding', p: '$59.95', i: 'bread-pudding-780x520.jpg?v=1757612716' },
+  tips2: { t: 'Assorted Steak Tips (2 lbs)', p: '$44.95', i: 'steak-tips-min_571fd4e8-6078-4e79-8045-6464f92e133b.jpg?v=1767204143' },
+  crab: { t: '2 Quarter Pound Maryland Crab Cakes', p: '$49.95', i: 'PSG24-Holiday.jpg?v=1793216158' },
+  potato: { t: 'Baked Potato Casserole', p: '$59.95', i: 'potaotes-min-780x547.jpg?v=1757612713' },
+  tips3: { t: 'Tenderloin Steak Tips -3lbs', p: '$99.95', i: 'steak-tips-min.jpg?v=1757612683' },
+};
+const OK = 'Ships free with this';
+const A = [[L.tips2, OK], [L.crab, OK], [L.potato, OK]];
+const CART = {
+  1: { lines: [L.gift], total: '$154.95', gap: '$44.05', fill: 78, fee: '$4.50', ptotal: '$159.45', h: 'Add any one and ship free', cards: A },
+  2: { lines: [L.burger, L.pastry], total: '$159.90', gap: '$39.10', fill: 80, fee: '$4.50', ptotal: '$164.40', h: 'Add any one and ship free', cards: A },
+  3: { lines: [L.burger, L.pastry, L.season], total: '$171.89', gap: '$27.11', fill: 86, fee: '$4.50', ptotal: '$176.39', h: 'Add any one and ship free', cards: A },
+  4: { lines: [L.season, L.pastry, L.bread, L.tips2], total: '$146.84', gap: '$52.16', fill: 74, fee: '$3.75', ptotal: '$150.59', h: 'Add a little more and ship free', cards: [[L.potato, OK], [L.tips3, OK], [L.crab, 'Then $2.21 to go']] },
+  5: { lines: [L.season, L.pastry, L.bread, L.tips2, L.crab], total: '$196.79', gap: '$2.21', fill: 99, fee: '$5.25', ptotal: '$202.04', h: 'Add either one and ship free', cards: [[L.potato, OK], [L.tips3, OK]] },
+  6: { lines: [L.season, L.pastry, L.bread, L.tips2, L.crab, L.potato], total: '$256.74', gap: '$0.00', fill: 100, fee: '$6.75', ptotal: '$263.49', h: '', cards: [], reached: true },
+};
+const DONE = {
+  1: { lines: [Object.assign({}, L.gift, { q: 2 })], total: '$309.90', gap: '$0.00', fill: 100, fee: '$8.25', ptotal: '$318.15', h: '', cards: [], reached: true },
+  2: { lines: [L.gift, L.burger], total: '$284.90', gap: '$0.00', fill: 100, fee: '$7.50', ptotal: '$292.40', h: '', cards: [], reached: true },
+  3: { lines: [L.gift, L.burger, L.pastry], total: '$314.85', gap: '$0.00', fill: 100, fee: '$8.25', ptotal: '$323.10', h: '', cards: [], reached: true },
+  4: { lines: [L.burger, L.tips3, L.pastry, L.season], total: '$271.84', gap: '$0.00', fill: 100, fee: '$7.50', ptotal: '$279.34', h: '', cards: [], reached: true },
+  5: { lines: [L.burger, L.tips3, L.pastry, L.season, L.bread], total: '$331.79', gap: '$0.00', fill: 100, fee: '$9.00', ptotal: '$340.79', h: '', cards: [], reached: true },
+};
+const cartFor = n => state.fsr === '1' && n <= 5 ? DONE[n] : CART[n];
+const SCREEN = {
+  l720: { w: 450, h: 720, dev: 'desk', name: 'Laptop, 720 tall' },
+  l900: { w: 450, h: 900, dev: 'desk', name: 'Laptop, 900 tall' },
+  l1080: { w: 450, h: 1080, dev: 'desk', name: 'Desktop, 1080 tall' },
+  p667: { w: 345, h: 667, dev: 'phone', name: 'Phone, 667 tall' },
+  p812: { w: 345, h: 812, dev: 'phone', name: 'Phone, 812 tall' },
+};
+const B = { link: '1', pos: 'below', rows: 'normal', tax: '1', head: 'slim', sug: '1' };
+const PRESET = [
+  { id: 'today', name: 'Today (live site)', v: { head: 'today', link: '0', fs: 'today', pos: 'below', rows: 'normal', foot: 'today', tax: '1', sug: '0' },
+    notes: ['Tall header, a message row, then a tall bar block.', 'No suggested items.', 'Tax note and three gold buttons of equal weight.'] },
+  { id: '1', name: 'Option 1: tidy up, keep every button', v: Object.assign({}, B, { link: '0', fs: 'merged', foot: 'split' }),
+    notes: ['Shorter header. The message and the bar become one block.', 'View cart and multi ship become two outline buttons side by side.', 'Checkout is the only gold button.'] },
+  { id: '2', name: 'Option 2: Checkout only', v: Object.assign({}, B, { fs: 'merged', foot: 'link' }),
+    notes: ['"View cart" moves to the header as a link.', 'One button in the footer. Multi ship becomes a text link under it.'] },
+  { id: '3', name: 'Option 3: bar inside the header', v: Object.assign({}, B, { fs: 'header', foot: 'link' }),
+    notes: ['The amount to go and a thin bar sit inside the header.', 'Gives up the truck icon and the "$199" marker.'] },
+  { id: '4', name: 'Option 4: bar inside the suggestions', v: Object.assign({}, B, { fs: 'band', foot: 'link' }),
+    notes: ['The amount to go, the bar and the suggested items read as one block.', 'The block sits below the cart items, just above the buttons.'] },
+  { id: '5', name: 'Option 5: most compact', v: Object.assign({}, B, { fs: 'merged', rows: 'short', foot: 'only' }),
+    notes: ['Option 2, with each cart item on one short row.', 'Footer is Checkout alone. Multi ship is reached through "View cart".'] },
+  { id: '6', name: 'Option 6: suggestions above the cart', v: Object.assign({}, B, { fs: 'band', pos: 'above', foot: 'link' }),
+    notes: ['The free shipping block, with the bar and the suggested items, sits at the top where it is always seen.', 'A "Your cart" heading marks where the shopper\'s own items start.', 'In a long cart the suggestions stay put and the cart items scroll under them.'] },
+  { id: '7', name: 'Option 7: Checkout only, short rows', v: Object.assign({}, B, { fs: 'merged', rows: 'short', foot: 'link' }),
+    notes: ['Option 2 with the short item rows from option 5.', 'Keeps the multi ship link.'] },
+];
+const CUSTOM = { id: 'custom', name: 'Custom mix', notes: ['A mix of parts chosen with "Change parts".'] };
+const PARTS = ['head', 'link', 'fs', 'sug', 'pos', 'rows', 'foot', 'tax'];
+const state = Object.assign({ preset: '6', base: '6', cmp: 'today', s: innerWidth < 700 ? 'p667' : 'l720', n: 1, p: '1', fsr: '0', tight: 'collapse', open: false }, PRESET[6].v);
+try { new URLSearchParams(location.hash.slice(1)).forEach((val, k) => { if (k in state && k !== 'open') state[k] = k === 'n' ? Math.max(1, Math.min(6, +val || 1)) : val; }); } catch (e) {}
+if (!SCREEN[state.s]) state.s = 'l720';
+if (state.preset !== 'custom') { const o = PRESET.find(x => x.id === state.preset) || PRESET[6]; state.preset = o.id; state.base = o.id; Object.assign(state, o.v); }
+else if (!byId(state.base)) state.base = '6';
+
+const X = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+const truck = s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 6h11v10H2zM13 9h5l3 3v4h-8z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>`;
+const shield = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>';
+const chev = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 5l7 7-7 7"/></svg>';
+const down = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 9l7 7 7-7"/></svg>';
+const trk = c => `<div class="trk${c.reached ? ' trk--done' : ''}"><i style="width:${c.fill}%"></i></div>`;
+const MIN = d => d === 'phone' ? 217 : 205, CAP = d => d === 'phone' ? 272 : 324, SHUT = 46;
+const TAX = 'Taxes and shipping calculated at checkout';
+
+function drawer(v, sk, n, p) {
+  const s = SCREEN[sk], c = cartFor(n), above = v.pos === 'above';
+  const link = v.link === '1' ? '<a>View cart</a>' : '';
+  let head;
+  if (v.fs === 'header') head = `<div class="hd hd--bar"><div class="hd__row"><p class="hd__t">Cart</p>${link}<span class="hd__x">${X}</span></div>${c.reached ? '<p class="hd__m hd__m--done">You have free shipping</p>' : `<p class="hd__m"><b>${c.gap}</b> away from free shipping</p>`}${trk(c)}</div>`;
+  else head = `<div class="hd${v.head === 'slim' ? ' hd--slim' : ''}"><p class="hd__t">Cart</p>${link}<span class="hd__x">${X}</span></div>`;
+  let top = '';
+  if (v.fs === 'today') top = `<div class="msg">${c.reached ? 'You are eligible for free shipping!' : `Spend ${c.gap} more and get free shipping!`}</div><div class="bar">${trk(c)}<div class="goal${c.reached ? ' goal--done' : ''}"><i>${truck(18)}</i><b>Free shipping</b><small>$199</small></div></div>`;
+  if (v.fs === 'merged') top = `<div class="fs"><div class="fs__row">${c.reached ? '<span class="fs__ok">You have free shipping</span>' : `<span><b>${c.gap}</b> away from free shipping</span>`}<span class="fs__goal${c.reached ? ' fs__goal--done' : ''}">${truck(16)}$199</span></div>${trk(c)}</div>`;
+  const lines = c.lines.map(l => v.rows === 'short'
+    ? `<div class="line line--c"><img src="${src(l.i, 200)}" alt=""><div><p class="line__t">${l.t}</p><p class="line__p">${l.p}</p></div><div class="qcol"><span class="qty"><span>&minus;</span><span>${l.q || 1}</span><span>+</span></span><span class="lnk">Remove</span></div></div>`
+    : `<div class="line"><img src="${src(l.i, 300)}" alt=""><div><p class="line__t">${l.t}</p><p class="line__p">${l.p}</p><div class="qrow"><span class="qty"><span>&minus;</span><span>${l.q || 1}</span><span>+</span></span><span class="lnk">Remove</span></div></div></div>`).join('');
+  const cards = c.cards.map(([q, tag]) => `<div class="card"><img src="${src(q.i, 400)}" alt=""><b>${q.t}</b><span>${q.p}</span><em${tag === OK ? '' : ' style="color:#6a645e;font-weight:400"'}>${tag === OK ? '&#10003; ' : ''}${tag}</em><u>Add</u></div>`).join('');
+  const two = c.cards.length < 3;
+  const band = v.sug === '0' ? '' : c.reached ? (v.fs === 'band' ? '<div class="band band--shut band--done"><p class="band__h"><span>&#10003; You have free shipping</span></p></div>' : '') : `<div class="band"><p class="band__h"><span style="color:inherit;letter-spacing:.14em;text-transform:uppercase;font-weight:700;white-space:normal">${c.h}</span><span>${c.gap} to go<i class="band__tog">${down}</i></span></p>${v.fs === 'band' ? trk(c) : ''}<div class="cards${two ? ' cards--2' : ''}">${cards}${two ? '' : `<span class="arw">${chev}</span>`}</div></div>`;
+  const incart = `<p class="incart">Your cart <span>${n} item${n > 1 ? 's' : ''}</span></p>`;
+  const co = `<div class="btn btn--co">Checkout &nbsp;&bull;&nbsp; ${c.total}</div>`;
+  const nvd = `<div class="nvd"><div class="nvd__row"><i>${shield}</i><div><b>Shipping Protection</b><small>Protection from Damage, Loss &amp; Theft for ${c.fee}</small></div></div><div class="btn">Protected Checkout | ${c.ptotal}</div><span class="nvd__no">Checkout without protection</span></div>`;
+  const on = p === '1', pay = on ? nvd : co, pc = on ? ' ft--p' : '', tax = v.tax === '1' ? `<p class="tax">${TAX}</p>` : '';
+  let foot;
+  if (v.foot === 'today') foot = `<div class="ft ft--today${pc}">${v.tax === '1' ? `<p>${TAX}</p>` : ''}<div class="btn">View cart</div><div class="btn">Send to multiple recipients</div>${on ? nvd : `<div class="btn btn--last">Checkout &nbsp;&bull;&nbsp; ${c.total}</div>`}</div>`;
+  if (v.foot === 'split') foot = `<div class="ft ft--split${pc}"><div class="two"><div class="btn btn--line">View cart</div><div class="btn btn--line">Multiple recipients</div></div>${tax}${pay}</div>`;
+  if (v.foot === 'link') foot = `<div class="ft ft--link${pc}">${tax}${pay}<span class="lnk">Shipping to more than one address?</span></div>`;
+  if (v.foot === 'only') foot = `<div class="ft ft--only${pc}">${tax}${pay}</div>`;
+  const el = document.createElement('div');
+  el.className = 'dr dr--' + s.dev + (above ? ' dr--above' : '') + (v.sug === '0' ? ' dr--nosug' : c.reached ? ' dr--done' : '');
+  el.style.width = s.w + 'px'; el.style.height = s.h + 'px';
+  el.innerHTML = head + '<div class="dr__body">' + (above ? `${top}${band}${incart}<div class="dr__scroll">${lines}</div>` : `<div class="dr__scroll">${top}${lines}</div>${band}`) + '</div>' + foot;
+  return el;
+}
+
+// Size the suggestions band. Room is what is left once everything else in the side cart is placed.
+function fit(el, v, sk, tight, open) {
+  const dev = SCREEN[sk].dev, min = MIN(dev), cap = CAP(dev), extra = v.fs === 'band' ? 18 : 0, above = v.pos === 'above';
+  const body = el.querySelector('.dr__body'), band = el.querySelector('.band'), sc = el.querySelector('.dr__scroll');
+  if (el.classList.contains('dr--done')) { el.classList.add('dr--pin'); if (band) band.style.height = SHUT + 'px'; return { mode: 'reached' }; }
+  if (!band) { el.classList.add('dr--pin'); return { mode: 'none' }; }
+  let fixed = 0; for (const k of body.children) if (k !== band && k !== sc) fixed += k.offsetHeight;
+  let content = 0; for (const k of sc.children) content += k.offsetHeight;
+  const lineH = sc.querySelector('.line').offsetHeight, total = sc.querySelectorAll('.line').length;
+  const room = body.clientHeight - fixed - content - extra;
+  const fits = room >= min, h = Math.max(min, Math.min(cap, room));
+  const under = body.clientHeight - fixed - extra - min;   // space for cart items under a compact band
+  let mode;
+  if (fits) mode = h >= 300 ? 'tall' : h >= 256 ? 'medium' : 'compact';
+  else if (above && under >= lineH) mode = 'pinned';
+  else mode = tight === 'collapse' ? (open ? 'opened' : 'shut') : 'scroll';
+  el.classList.add(mode === 'scroll' ? 'dr--flow' : 'dr--pin');
+  if (mode === 'shut') { band.style.height = SHUT + 'px'; band.classList.add('band--shut'); }
+  else { band.style.height = (h + extra) + 'px'; band.classList.add('band--' + (fits ? mode : 'compact')); }
+  if (mode === 'shut' || mode === 'opened') band.classList.add('band--can');
+  return { room, mode, scroll: Math.max(0, min - room), vis: Math.max(0, Math.floor(under / lineH)), total };
+}
+function say(r) {
+  if (r.mode === 'none') return 'No suggestions. This is the live side cart today.';
+  if (r.mode === 'reached') return 'Free shipping reached. The suggestions are gone.';
+  if (r.mode === 'pinned') return `Suggestions stay on top at compact size. ${r.vis} of ${r.total} cart items in view, the rest scroll.`;
+  if (r.mode === 'shut') return 'No room for the cards: suggestions collapse to one line. Tap the line to open it.';
+  if (r.mode === 'opened') return 'Opened by the shopper. The cart items scroll.';
+  if (r.mode === 'scroll') return `Add is out of view until the shopper scrolls ${r.scroll} px.`;
+  return `${r.mode[0].toUpperCase() + r.mode.slice(1)} suggestion cards fit. Add is in view.`;
+}
+const parts = () => Object.fromEntries(PARTS.map(k => [k, state[k]]));
+const byId = id => PRESET.find(x => x.id === id);
+
+function column(o, v) {
+  const s = SCREEN[state.s], col = document.createElement('section');
+  col.className = 'col';
+  col.innerHTML = `<h2>${o.name}</h2><p class="st"></p><div class="stage"></div><ul>${o.notes.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  document.getElementById('cols').appendChild(col);
+  const stage = col.querySelector('.stage'), el = drawer(v, state.s, state.n, state.p);
+  stage.style.width = s.w + 'px'; stage.style.height = s.h + 'px';
+  stage.appendChild(el);
+  const r = fit(el, v, state.s, state.tight, state.open);
+  const ov = document.querySelector('.ov').offsetHeight;
+  const k = Math.min(1, (col.clientWidth - 2) / s.w, Math.max(380, innerHeight - ov - 70) / s.h);
+  el.style.transform = `scale(${k})`;
+  stage.style.width = (s.w * k + 2) + 'px'; stage.style.height = (s.h * k + 2) + 'px';
+  if ((r.mode === 'shut' || r.mode === 'opened') && el.querySelector('.band')) el.querySelector(r.mode === 'shut' ? '.band' : '.band__h').addEventListener('click', () => { state.open = !state.open; draw(); });
+  const st = col.querySelector('.st');
+  st.textContent = say(r); st.className = 'st ' + (r.mode === 'scroll' ? 'no' : 'ok');
+}
+function draw() {
+  document.documentElement.style.setProperty('--ovh', document.querySelector('.ov').offsetHeight + 'px');
+  const cols = document.getElementById('cols'); cols.innerHTML = '';
+  const cmp = byId(state.cmp);
+  cols.className = 'cols' + (cmp ? ' two' : '');
+  const bo = byId(state.base) || PRESET[6];
+  column(byId(state.preset) || Object.assign({}, CUSTOM, { name: bo.name + ', customized', notes: bo.notes.concat('Changed with the part switches. Reset puts it back.') }), parts());
+  if (cmp) column(cmp, cmp.v);
+  for (const sel of ['.col h2', '.col .st']) {
+    const els = [...cols.querySelectorAll(sel)];
+    els.forEach(x => { x.style.minHeight = ''; });
+    if (cmp && els.length === 2 && matchMedia('(min-width: 820px)').matches) { const m = Math.max(...els.map(x => x.offsetHeight)); els.forEach(x => { x.style.minHeight = m + 'px'; }); }
+  }
+  document.getElementById('n').textContent = state.n;
+  document.getElementById('preset').value = state.preset;
+  document.getElementById('cmp').value = cmp ? state.cmp : 'none';
+  document.getElementById('screen').value = state.s;
+  document.querySelectorAll('.seg').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(state[g.dataset.k] === b.dataset.v))));
+  const q = new URLSearchParams({ preset: state.preset, cmp: state.cmp, s: state.s, n: state.n, p: state.p, fsr: state.fsr, tight: state.tight });
+  if (state.preset === 'custom') { q.set('base', state.base); PARTS.forEach(k => q.set(k, state[k])); }
+  document.getElementById('reset').hidden = state.preset !== 'custom';
+  try { history.replaceState(null, '', '#' + q.toString()); } catch (e) {}
+}
+function setPreset(id) { state.preset = id; const o = byId(id); if (o) { state.base = id; Object.assign(state, o.v); } state.open = false; draw(); }
+function step(d) { const ids = PRESET.map(x => x.id); let i = ids.indexOf(state.preset === 'custom' ? state.base : state.preset); i = i < 0 ? 0 : (i + d + ids.length) % ids.length; setPreset(ids[i]); }
+function items(d) { state.n = Math.max(1, Math.min(6, state.n + d)); state.open = false; draw(); }
+
+const ps = document.getElementById('preset');
+ps.innerHTML = PRESET.map(o => `<option value="${o.id}">${o.name}</option>`).join('') + '<option value="custom">Custom mix</option>';
+ps.addEventListener('change', () => setPreset(ps.value));
+const cs = document.getElementById('cmp');
+cs.innerHTML = '<option value="none">Nothing</option>' + PRESET.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+cs.addEventListener('change', () => { state.cmp = cs.value; draw(); });
+const ss = document.getElementById('screen');
+ss.innerHTML = Object.entries(SCREEN).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+ss.addEventListener('change', () => { state.s = ss.value; state.open = false; draw(); });
+document.getElementById('prev').onclick = () => step(-1);
+document.getElementById('next').onclick = () => step(1);
+document.getElementById('less').onclick = () => items(-1);
+document.getElementById('more').onclick = () => items(1);
+document.getElementById('mixbtn').onclick = e => { const m = document.getElementById('mix'); m.hidden = !m.hidden; e.currentTarget.setAttribute('aria-expanded', String(!m.hidden)); e.currentTarget.textContent = m.hidden ? 'Change parts' : 'Hide parts'; draw(); };
+document.getElementById('reset').onclick = () => setPreset(state.base);
+if (innerWidth >= 1100) { const mb = document.getElementById('mixbtn'); document.getElementById('mix').hidden = false; mb.setAttribute('aria-expanded', 'true'); mb.textContent = 'Hide parts'; }
+document.querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = g.dataset.k; state[k] = b.dataset.v; state.open = false;
+  if (PARTS.includes(k)) { const m = PRESET.find(o => PARTS.every(x => o.v[x] === state[x])); if (m) { state.preset = m.id; state.base = m.id; } else state.preset = 'custom'; }
+  draw();
+}));
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1);
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items(1); } else if (e.key === 'ArrowDown') { e.preventDefault(); items(-1); }
+});
+addEventListener('resize', draw);
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(draw);
+</script>
+</body>
+</html>
